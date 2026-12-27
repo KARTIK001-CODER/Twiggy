@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import AUTH_COOKIE_NAME, get_current_user
 from app.db.session import get_db
 from app.models.user import User
@@ -38,11 +39,13 @@ def _to_user_response(user: User) -> UserResponse:
 
 
 def _set_auth_cookie(response: Response, token: str) -> None:
+    is_prod = get_settings().APP_ENV.lower() == "production"
     response.set_cookie(
         key=AUTH_COOKIE_NAME,
         value=token,
         httponly=True,
-        samesite="lax",
+        secure=is_prod,
+        samesite="none" if is_prod else "lax",
         path="/",
     )
 
@@ -73,7 +76,13 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
 
 @router.post("/auth/logout")
 def logout(response: Response) -> dict[str, str]:
-    response.delete_cookie(key=AUTH_COOKIE_NAME, path="/")
+    is_prod = get_settings().APP_ENV.lower() == "production"
+    response.delete_cookie(
+        key=AUTH_COOKIE_NAME,
+        path="/",
+        secure=is_prod,
+        samesite="none" if is_prod else "lax",
+    )
     return {"status": "logged_out"}
 
 

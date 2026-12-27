@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     MCP_SERVER_URL: str = "http://127.0.0.1:8000/mcp"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
     DATABASE_URL: str = ""
     TEST_DATABASE_URL: str = ""
 

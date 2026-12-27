@@ -23,8 +23,10 @@ export class ApiError extends Error {
   }
 }
 
+const API_BASE = `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}/api`;
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
     headers: {
@@ -160,7 +162,7 @@ export async function streamAgentChat(
   callbacks: StreamCallbacks,
   signal?: AbortSignal
 ): Promise<void> {
-  const res = await fetch("/api/agent/stream", {
+  const res = await fetch(`${API_BASE}/agent/stream`, {
     method: "POST",
     credentials: "include",
     headers: {
