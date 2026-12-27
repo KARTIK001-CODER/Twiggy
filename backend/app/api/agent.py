@@ -78,6 +78,16 @@ def get_session_messages(
     ]
 
 
+@router.delete("/sessions/{session_id}")
+def delete_session(
+    session_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    ConversationService(db).delete_session(current_user, session_id)
+    return {"status": "deleted", "session_id": str(session_id)}
+
+
 @router.post("/chat", response_model=AgentChatResponse)
 async def agent_chat(
     payload: AgentChatRequest,

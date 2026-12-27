@@ -71,10 +71,15 @@ def test_cookie_auth_profile_update_and_sse_stream(
     assert "event: message_delta" in body
     assert "event: done" in body
 
-    # Sessions list
+    # Sessions list & delete
     sessions_res = client.get("/api/agent/sessions")
     assert sessions_res.status_code == 200
-    assert len(sessions_res.json()) >= 1
+    sessions = sessions_res.json()
+    assert len(sessions) >= 1
+
+    del_res = client.delete(f"/api/agent/sessions/{sessions[0]['id']}")
+    assert del_res.status_code == 200
+    assert del_res.json()["status"] == "deleted"
 
     # Logout clears cookie
     out = client.post("/api/auth/logout")

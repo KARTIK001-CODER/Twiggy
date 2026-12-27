@@ -62,6 +62,11 @@ class ConversationService:
         rows.reverse()
         return rows
 
+    def delete_session(self, user: User, session_id: uuid.UUID) -> None:
+        conv = self.get_session(user, session_id)
+        self.db.delete(conv)
+        self.db.commit()
+
     def append_message(
         self,
         session_id: uuid.UUID,

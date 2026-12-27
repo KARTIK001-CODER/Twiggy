@@ -155,6 +155,10 @@ export const agentApi = {
     }),
   listMessages: (sessionId: string) =>
     request<ChatMessage[]>(`/agent/sessions/${sessionId}/messages`),
+  deleteSession: (sessionId: string) =>
+    request<{ status: string; session_id: string }>(`/agent/sessions/${sessionId}`, {
+      method: "DELETE",
+    }),
 };
 
 export async function streamAgentChat(
