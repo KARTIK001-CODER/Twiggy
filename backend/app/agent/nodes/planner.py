@@ -47,7 +47,10 @@ class PreviewOrderInput(BaseModel):
 
 
 class TrackOrderInput(BaseModel):
-    order_id: str = Field(min_length=1)
+    order_id: Optional[str] = Field(
+        default=None,
+        description="Optional order UUID. Omit to fetch the user's most recent order.",
+    )
 
 
 class CancelOrderInput(BaseModel):
@@ -62,7 +65,7 @@ LLM_TOOL_SCHEMAS = [
     {"name": "add_to_cart", "description": "Add a dish to the user's cart.", "parameters": AddToCartInput.model_json_schema()},
     {"name": "view_cart", "description": "View the user's current cart and totals.", "parameters": ViewCartInput.model_json_schema()},
     {"name": "preview_order", "description": "Validate cart safety and budget and generate an order preview for explicit user approval.", "parameters": PreviewOrderInput.model_json_schema()},
-    {"name": "track_order", "description": "Track an existing order by order_id.", "parameters": TrackOrderInput.model_json_schema()},
+    {"name": "track_order", "description": "Track an existing order by order_id, or omit order_id to check the user's most recent order.", "parameters": TrackOrderInput.model_json_schema()},
     {"name": "cancel_order", "description": "Cancel an eligible order by order_id.", "parameters": CancelOrderInput.model_json_schema()},
 ]
 

@@ -56,7 +56,15 @@ def _format_tool_results(results: list[dict[str, Any]]) -> tuple[str, str]:
                 f"Status: {data.get('status')}, Total: ₹{data.get('total_inr')}."
             )
         elif tool == "track_order":
-            lines.append(f"Order {data.get('id')} is currently {data.get('status')} (Total ₹{data.get('total_inr')}).")
+            items = data.get("items", [])
+            item_str = ", ".join(
+                f"{i['dish_name_snapshot']} x{i['quantity']} (₹{i['line_total_inr']})" for i in items
+            )
+            rest = data.get("restaurant_name") or data.get("restaurant_id")
+            lines.append(
+                f"Order {data.get('id')} ({rest}) is currently {data.get('status')}: "
+                f"{item_str}. Total: ₹{data.get('total_inr')}."
+            )
         elif tool == "cancel_order":
             lines.append(f"Order {data.get('id')} has been {data.get('status')}.")
 

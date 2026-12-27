@@ -370,16 +370,28 @@ async def place_order(
 
 @mcp_server.tool(
     name="track_order",
-    description="Retrieve status, items, timestamps, and status history for an order owned by the authenticated user.",
+    description=(
+        "Retrieve status, items, timestamps, and status history for an order owned by the authenticated user. "
+        "If order_id is omitted, returns the user's most recent order."
+    ),
 )
-def track_order(order_id: str = Field(min_length=1)) -> OrderResponse:
+def track_order(order_id: Optional[str] = None) -> OrderResponse:
     db, user = _get_session_and_user()
     try:
-        parsed_order_id = uuid.UUID(order_id)
-        order = OrderService(db).get_order(user, parsed_order_id)
+        svc = OrderService(db)
+        if order_id:
+            parsed_order_id = uuid.UUID(order_id)
+            order = svc.get_order(user, parsed_order_id)
+        else:
+            orders, _ = svc.list_orders(user, page=1, page_size=1)
+            if not orders:
+                raise ToolError(
+                    json.dumps({"code": "NO_ORDERS_FOUND", "message": "You have not placed any orders yet."})
+                )
+            order = orders[0]
         return _order_to_schema(order)
     except ValueError as exc:
-        raise ValueError(json.dumps({"code": "INVALID_ORDER_ID", "message": "Invalid order UUID."})) from exc
+        raise ToolError(json.dumps({"code": "INVALID_ORDER_ID", "message": "Invalid order UUID."})) from exc
     except DomainError as exc:
         _raise_domain_error(exc)
     finally:
