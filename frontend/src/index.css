@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --brand-terracotta: #D94E28;
+    --brand-terracotta-dark: #B93D1B;
+    --surface-cream: #FAF7F2;
+    --surface-card: #FFFFFF;
+    --ink-primary: #1F1D1A;
+    --ink-muted: #6B655D;
+    --accent-sage: #2E6F40;
+  }
+}
