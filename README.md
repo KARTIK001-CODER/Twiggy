@@ -1,6 +1,32 @@
-# Twiggy Genie — Backend (Phase 1)
+# Twiggy Genie — AI-Powered Food Ordering Platform
 
-AI-powered food ordering platform foundation built with FastAPI, SQLAlchemy 2.0, Alembic, and Neon PostgreSQL.
+AI-powered food ordering platform with a deterministic Commerce API, centralized Safety Engine, remote Streamable HTTP MCP server (`/mcp`), LangGraph + Groq Genie Agent, and React + TypeScript frontend.
+
+## Live Deployment
+- **Frontend (Vercel):** https://twiggy-three-zeta.vercel.app
+- **Backend API (Render):** https://twiggy-1-8esm.onrender.com
+- **Health Check:** https://twiggy-1-8esm.onrender.com/api/health
+- **Remote MCP Endpoint:** `https://twiggy-1-8esm.onrender.com/mcp`
+
+## Feature Status
+
+| Phase | Scope | Status |
+| :--- | :--- | :--- |
+| **Phase 0** | Architecture, DB, API, MCP, Security & Project Structure Docs | Complete |
+| **Phase 1** | Neon PostgreSQL, SQLAlchemy 2.0, Alembic (`0001`–`0004`), Dataset Importer (`120` restaurants, `3,000` dishes) | Complete |
+| **Phase 2** | JWT Auth, Restaurant Discovery, Menu, Distance-Based ETA, Cart, Orders & Lifecycle Simulator | Complete |
+| **Phase 3** | Centralized `SafetyEngine` (dietary, allergens, budget, `> ₹2,000` gate, prompt-injection defense), Preview & Atomic Place | Complete |
+| **Phase 4** | Remote Streamable HTTP MCP Server (`/mcp`, 8 tools) & `POST /api/eval/token` | Complete |
+| **Phase 5** | LangGraph + Groq Genie Agent, Multi-Hop ReAct Loop, Persistent Conversations & `scripts/run_eval.py` (`25/25` passed) | Complete |
+| **Phase 6** | React + TypeScript + Tailwind + TanStack Query + Zustand UI, SSE Streaming, Interactive Cards, Address Manager & Delete Chat | Complete |
+
+## Test Logins & Evaluation Access
+- **Interactive UI:** Create a new account on `/signup` (set diet, allergies, budget, and add a delivery address on `/profile`).
+- **Automated Evaluation Token (`POST /api/eval/token`):** Generates an isolated user, profile, default address, and Bearer JWT for `/mcp` or `/api/agent/*` without hardcoding credentials.
+
+## AI Usage Log
+- **Development Assistance:** Used an AI coding assistant (Antigravity) for architecture drafting, boilerplate scaffolding, test authoring, and deployment debugging; all database schemas, safety invariants, and tests were reviewed and verified against Neon PostgreSQL and live deployments.
+- **Runtime AI:** Genie Agent uses LangGraph (`StateGraph`) with Groq (`openai/gpt-oss-120b`, configurable via `GROQ_MODEL`) strictly for intent/tool planning, while all pricing, dietary/allergen safety, and order confirmations are enforced deterministically by backend Python code.
 
 ## Setup
 

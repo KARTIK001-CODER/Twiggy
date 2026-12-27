@@ -129,3 +129,26 @@ stateDiagram-v2
 | **Prompt Injection via Dataset Text** | **Medium** | Malicious instructions embedded in restaurant names or item descriptions hijack the agent. | Sanitize/delimit dataset strings in tool outputs and enforce all safety invariants in deterministic backend code. |
 | **Duplicate Orders on Network Retry** | **Medium** | Retrying `place_order` or `confirm_order` creates duplicate charges/orders. | Require `Idempotency-Key` on mutating order endpoints and enforce unique constraints in PostgreSQL. |
 | **Groq Rate Limits / Latency Spikes** | **Medium** | SSE chat degrades or times out during peak traffic. | Implement bounded LangGraph step limits, timeouts, graceful SSE error events, and circuit-breaking without affecting the Commerce API. |
+
+---
+
+## 6. Data Model Summary
+
+- **Catalog (`twiggy_genie_v1`):** `restaurants` (`R001`–`R120`) and `dishes` (`D0001`–`D3000`, `price` in INR, `veg_type`, `jain_friendly`, `spice_level`, `allergens` JSONB, `prep_minutes`).
+- **Identity & Safety:** `users`, `user_profiles` (`diet_preference`, `allergens` JSONB, `default_city`, `default_budget_inr`), and `addresses` (`lat`, `lng` for ETA).
+- **Commerce & Transactions:** `carts` (unique `user_id`, single-restaurant scoped), `cart_items`, `orders` (authoritative INR totals, `delivery_address_snapshot`, `idempotency_key`), `order_items`, `order_confirmations` (SHA-256 `token_hash`, `cart_snapshot`, `is_consumed`, `expires_at`), and `order_status_history`.
+- **Agent Persistence:** `conversations` and `conversation_messages` (`tool_calls_json` stores pending confirmation state).
+
+---
+
+## 7. Key Architectural Trade-offs
+
+1. **Deterministic Safety & Approval Gate vs. Pure LLM Autonomy:**
+   - *Choice:* `place_order` is excluded from LLM-callable tools (`LLM_TOOL_SCHEMAS`), and `SafetyEngine` + `approval_node` enforce dietary, allergen, budget, and `> ₹2,000` rules in Python/PostgreSQL.
+   - *Trade-off:* Slightly more rigid approval phrasing in chat, in exchange for zero risk of prompt-injected or accidental orders.
+2. **Stateless Streamable HTTP (`/mcp`) vs. Sticky Stateful MCP Sessions:**
+   - *Choice:* Mounted `MCPServer.streamable_http_app(..., stateless_http=True, json_response=True)` with `MCPAuthMiddleware` (`ContextVar` per request).
+   - *Trade-off:* Each tool call initializes cleanly without cross-request memory, making horizontal scaling and serverless/Render deployment reliable without session affinity.
+3. **Same-Origin Vercel `/api/*` Proxy Rewrite vs. Cross-Origin Cookies:**
+   - *Choice:* Added `/api/:path*` rewrite in `frontend/vercel.json` pointing to the Render backend.
+   - *Trade-off:* Adds one lightweight proxy hop on Vercel, eliminating third-party cookie blocking in modern browsers for `HttpOnly` JWT cookies.
